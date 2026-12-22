@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/* Telas baixas, como um celular pequeno com a barra do navegador aberta */
+@custom-variant baixa (@media (max-height: 640px));
+
+/* Cores das placas de trânsito brasileiras */
+@theme {
+  --font-sans: 'Overpass Variable', 'Arial Narrow', sans-serif;
+  --color-aviso: #ffc916;
+  --color-proibido: #c8102e;
+  --color-liberado: #00713f;
+  --color-tinta: #1d1d1b;
+  --color-placa-azul: #0054a6;
+  --color-placa-verde: #00713f;
+  --color-placa-laranja: #b04600;
+  --color-placa-cinza: #454b52;
+}
+
+@layer base {
+  body {
+    background: var(--color-aviso);
+    color: var(--color-tinta);
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+
+  :focus-visible,
+  label:has(input[type='radio']:focus-visible) {
+    outline: 3px solid var(--color-tinta);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
+  }
+}
+
+@keyframes virar {
+  from {
+    transform: perspective(900px) rotateY(-80deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carta-nova {
+    animation: virar 200ms ease-out;
+  }
+}
