@@ -5,10 +5,11 @@ import { Passe } from './components/Passe';
 import { Resumo } from './components/Resumo';
 import { Rodada } from './components/Rodada';
 import { useJogo } from './hooks/useJogo';
+import { irPara } from './hooks/usePasso';
 import * as regras from './lib/jogo';
 
 export default function App() {
-  const { jogo, setJogo, iniciar, cartas, cartaPorId, ids, sincronia } = useJogo();
+  const { jogo, setJogo, iniciar, cartaPorId, ids } = useJogo();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -16,21 +17,14 @@ export default function App() {
 
   const sair = () => {
     if (window.confirm('Abandonar a partida? O placar será perdido.')) {
+      irPara('inicio');
       setJogo(regras.voltarAoInicio);
     }
   };
 
   switch (jogo.fase) {
     case 'config':
-      return (
-        <Configuracao
-          times={jogo.times}
-          config={jogo.config}
-          cartas={cartas}
-          sincronia={sincronia}
-          aoIniciar={iniciar}
-        />
-      );
+      return <Configuracao times={jogo.times} config={jogo.config} aoIniciar={iniciar} />;
     case 'passe':
       return (
         <Passe
@@ -65,7 +59,10 @@ export default function App() {
         <Fim
           jogo={jogo}
           aoRevanche={() => setJogo(regras.revanche)}
-          aoNovaPartida={() => setJogo(regras.voltarAoInicio)}
+          aoNovaPartida={() => {
+            irPara('times');
+            setJogo(regras.voltarAoInicio);
+          }}
         />
       );
   }

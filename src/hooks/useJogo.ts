@@ -13,8 +13,6 @@ import {
 const CHAVE_JOGO = 'nao-pode:jogo';
 const CHAVE_CARTAS = 'nao-pode:cartas';
 
-export type Sincronia = 'buscando' | 'atualizado' | 'falhou';
-
 interface Estado {
   jogo: Jogo;
   cartas: Carta[];
@@ -73,7 +71,6 @@ function assentar(estado: Estado): Estado {
 /** Partida e cartas, salvas no navegador para sobreviver a recarregamento e falta de internet. */
 export function useJogo() {
   const [estado, setEstado] = useState(estadoInicial);
-  const [sincronia, setSincronia] = useState<Sincronia>('buscando');
   const { jogo, cartas } = estado;
 
   useEffect(() => {
@@ -83,9 +80,8 @@ export function useJogo() {
         const novas = await buscarCartas(controle.signal);
         if (controle.signal.aborted) return;
         setEstado((e) => assentar({ ...e, novas }));
-        setSincronia('atualizado');
       } catch {
-        if (!controle.signal.aborted) setSincronia('falhou');
+        // Sem internet, o jogo segue com as cartas que já estão no aparelho.
       }
     };
     void buscar();
@@ -117,5 +113,5 @@ export function useJogo() {
       });
     });
 
-  return { jogo, setJogo, iniciar, cartas, cartaPorId, ids, sincronia };
+  return { jogo, setJogo, iniciar, cartaPorId, ids };
 }
