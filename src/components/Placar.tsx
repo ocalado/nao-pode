@@ -3,14 +3,15 @@ import type { Time } from '../lib/jogo';
 
 export function Placar({ times }: { times: Time[] }) {
   return (
-    <ul className="overflow-hidden rounded-xl border-[3px] border-white">
+    <ul className="border-tinta divide-tinta divide-y-4 border-4">
       {times.map((time, i) => (
-        <li
-          key={i}
-          className={`flex items-baseline justify-between gap-4 px-4 pt-3 pb-2 text-xl font-bold text-white ${coresDosTimes[i]}`}
-        >
-          <span className="min-w-0 break-words">{time.nome}</span>
-          <span className="text-2xl font-black tabular-nums">{time.pontos}</span>
+        <li key={i} className="baixa:text-base flex items-stretch bg-white text-xl">
+          <span className="baixa:py-1 min-w-0 flex-1 px-3 py-2 break-words">{time.nome}</span>
+          <span
+            className={`letreiro border-tinta baixa:text-2xl grid min-w-16 place-items-center border-l-4 px-3 text-3xl ${coresDosTimes[i]}`}
+          >
+            {time.pontos}
+          </span>
         </li>
       ))}
     </ul>

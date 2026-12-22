@@ -69,11 +69,17 @@ describe('rodada', () => {
 });
 
 describe('placar', () => {
-  it('soma acertos, desconta proibidas e aceita correção', () => {
+  it('soma acertos, não tira ponto por palavra proibida e aceita correção', () => {
     let jogo = j.registrar(rodada(), 'acertou', ids);
     jogo = j.registrar(jogo, 'naoPode', ids);
+    expect(j.saldo(jogo.jogadas)).toBe(1);
     jogo = j.corrigir(j.encerrarRodada(jogo), 1, 'acertou');
     expect(j.confirmarRodada(jogo).times[0].pontos).toBe(2);
+  });
+
+  it('tira um ponto por pulo, mesmo que o placar fique negativo', () => {
+    expect(jogarRodada(nova(), ['acertou', 'acertou', 'pulou']).times[0].pontos).toBe(1);
+    expect(jogarRodada(nova(), ['naoPode', 'pulou']).times[0].pontos).toBe(-1);
   });
 
   it('deixa o último time jogar antes de acabar', () => {

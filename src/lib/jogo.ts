@@ -36,7 +36,7 @@ export interface Jogo {
 
 export const MIN_TIMES = 2;
 export const MAX_TIMES = 4;
-export const PONTOS: Record<Resultado, number> = { acertou: 1, naoPode: -1, pulou: 0 };
+export const PONTOS: Record<Resultado, number> = { acertou: 1, naoPode: 0, pulou: -1 };
 
 export function embaralhar<T>(itens: readonly T[], sorteio = Math.random): T[] {
   const copia = [...itens];

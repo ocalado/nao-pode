@@ -6,6 +6,8 @@ import { cartasDoModo } from '../lib/api';
 import type { Carta } from '../lib/cartas';
 import { MAX_TIMES, MIN_TIMES, type Config, type Time } from '../lib/jogo';
 import { Botao } from './Botao';
+import { Explosao } from './Explosao';
+import { Quadro } from './Quadro';
 
 interface OpcoesProps<T> {
   titulo: string;
@@ -17,13 +19,13 @@ interface OpcoesProps<T> {
 
 function Opcoes<T extends number | null>({ titulo, nome, valor, opcoes, aoMudar }: OpcoesProps<T>) {
   return (
-    <fieldset>
-      <legend className="mb-2 text-lg font-bold">{titulo}</legend>
+    <fieldset className="min-w-0">
+      <legend className="letreiro mb-1 text-2xl">{titulo}</legend>
       <div className="flex gap-2">
         {opcoes.map((o) => (
           <label
             key={String(o.valor)}
-            className="border-tinta has-checked:bg-tinta grid min-h-12 flex-1 place-items-center rounded-lg border-2 px-1 pt-1 text-center text-lg leading-tight font-bold has-checked:text-white"
+            className="letreiro border-tinta has-checked:bg-proibido grid min-h-12 flex-1 place-items-center rounded-xl border-[3px] bg-white px-1 text-center text-2xl leading-none has-checked:text-white"
           >
             <input
               type="radio"
@@ -53,47 +55,54 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
   const [config, setConfig] = useState(inicial);
 
   return (
-    <main className="area-segura bg-aviso min-h-dvh">
+    <Quadro cor="bg-amarelo" ponto="#ff9d2e">
       <form
-        className="mx-auto flex max-w-md flex-col gap-7 px-3 py-6"
+        className="flex flex-col gap-6 pb-3"
         onSubmit={(e) => {
           e.preventDefault();
           aoIniciar(nomes, config);
         }}
       >
         <header>
-          <div className="flex items-center gap-4">
-            <svg viewBox="0 0 64 64" className="size-28 shrink-0" aria-hidden="true">
-              <circle
-                cx="32"
-                cy="32"
-                r="27"
-                className="stroke-proibido fill-white"
-                strokeWidth="9"
-              />
-              <path d="M13 13 51 51" className="stroke-proibido" strokeWidth="9" />
-            </svg>
-            <h1 className="pt-2 text-6xl leading-[0.85] font-black tracking-tight">
-              Não <br />
-              Pode
+          <Explosao cor="fill-proibido" className="-mx-1 h-64">
+            <h1
+              aria-label="Não Pode"
+              className="letreiro letreiro-contornado -rotate-6 text-center text-7xl leading-[0.9]"
+            >
+              Não
+              <br />P
+              <svg viewBox="0 0 64 64" className="-mx-0.5 inline size-[0.8em] align-[-0.06em]">
+                <circle cx="32" cy="32" r="31" className="fill-tinta" />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="19.5"
+                  className="stroke-proibido fill-white"
+                  strokeWidth="11"
+                />
+                <path d="M17 17 47 47" className="stroke-tinta" strokeWidth="15" />
+                <path d="M16 16 48 48" className="stroke-proibido" strokeWidth="9" />
+              </svg>
+              de
             </h1>
-          </div>
-          <p className="mt-5 text-lg leading-snug">
-            Faça seu time adivinhar a palavra sem falar nenhuma das 5 proibidas. Falou, perde ponto.
+          </Explosao>
+          <p className="border-tinta mt-1 border-4 bg-white px-4 py-3 text-[min(1.125rem,4.6vw)] leading-snug">
+            Faça seu time adivinhar a palavra sem falar nenhuma das 5 proibidas. Falou, a carta não
+            vale ponto. Pulou, perde 1 ponto.
           </p>
         </header>
 
-        <fieldset>
-          <legend className="mb-2 text-lg font-bold">Times</legend>
+        <fieldset className="min-w-0">
+          <legend className="letreiro mb-1 text-2xl">Times</legend>
           <div className="flex flex-col gap-2">
             {nomes.map((nome, i) => (
               <div
                 key={i}
-                className={`flex items-center rounded-lg text-white ${coresDosTimes[i]}`}
+                className={`border-tinta flex items-center rounded-xl border-[3px] ${coresDosTimes[i]}`}
               >
                 <input
                   aria-label={`Nome do time ${i + 1}`}
-                  className="min-h-12 min-w-0 flex-1 rounded-lg px-4 pt-1 text-xl font-bold placeholder:text-white/80"
+                  className="min-h-12 min-w-0 flex-1 rounded-lg px-4 text-xl placeholder:text-black/70"
                   value={nome}
                   maxLength={20}
                   placeholder={`Time ${i + 1}`}
@@ -114,7 +123,7 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
             {nomes.length < MAX_TIMES && (
               <button
                 type="button"
-                className="flex min-h-12 items-center gap-2 self-start rounded-lg pr-3 text-lg font-bold"
+                className="flex min-h-12 items-center gap-2 self-start rounded-lg pr-3 text-lg"
                 onClick={() => setNomes([...nomes, `Time ${nomes.length + 1}`])}
               >
                 <Plus aria-hidden="true" /> Adicionar time
@@ -125,7 +134,7 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
 
         <label className="flex items-center justify-between gap-4 rounded-lg">
           <span>
-            <span className="block text-lg font-bold">Modo fácil</span>
+            <span className="letreiro block text-2xl">Modo fácil</span>
             <span id="modo-facil-explicacao" className="block leading-snug">
               Para jogar com crianças: as cartas difíceis ficam de fora.
             </span>
@@ -141,7 +150,7 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
           />
           <span
             aria-hidden="true"
-            className="border-tinta peer-checked:bg-liberado after:bg-tinta h-10 w-18 shrink-0 rounded-full border-2 p-1 transition-colors after:block after:size-7 after:rounded-full after:transition-transform peer-checked:after:translate-x-8 peer-checked:after:bg-white motion-reduce:transition-none motion-reduce:after:transition-none"
+            className="border-tinta peer-checked:bg-verde after:bg-tinta h-10 w-18 shrink-0 rounded-full border-[3px] bg-white p-[3px] transition-colors after:block after:size-7 after:rounded-full after:transition-transform peer-checked:after:translate-x-8 motion-reduce:transition-none motion-reduce:after:transition-none"
           />
         </label>
 
@@ -172,7 +181,7 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
           aoMudar={(pulos) => setConfig({ ...config, pulos })}
         />
 
-        <Botao type="submit" grande>
+        <Botao type="submit" estilo="vermelho" grande>
           Iniciar partida
         </Botao>
         <p role="status">
@@ -181,6 +190,6 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
             ' Não deu para buscar cartas novas, então o jogo usa as que já estão neste aparelho.'}
         </p>
       </form>
-    </main>
+    </Quadro>
   );
 }

@@ -3,24 +3,33 @@
 /* Telas baixas, como um celular pequeno com a barra do navegador aberta */
 @custom-variant baixa (@media (max-height: 640px));
 
-/* Cores das placas de trânsito brasileiras */
+/* Tintas chapadas de gibi: poucas cores fortes, sempre com contorno preto */
 @theme {
-  --font-sans: 'Overpass Variable', 'Arial Narrow', sans-serif;
-  --color-aviso: #ffc916;
-  --color-proibido: #c8102e;
-  --color-liberado: #00713f;
-  --color-tinta: #1d1d1b;
-  --color-placa-azul: #0054a6;
-  --color-placa-verde: #00713f;
-  --color-placa-laranja: #b04600;
-  --color-placa-cinza: #454b52;
+  --font-sans: 'Shantell Sans', sans-serif;
+  --font-titulo: 'Bangers', 'Impact', sans-serif;
+  --color-amarelo: #ffd90f;
+  --color-proibido: #d7141a;
+  --color-tinta: #000;
+  --color-ciano: #2fb8f0;
+  --color-rosa: #ff7db4;
+  --color-verde: #4ccb6b;
+  --color-laranja: #ff9d2e;
 }
 
 @layer base {
   body {
-    background: var(--color-aviso);
+    background: #fff;
     color: var(--color-tinta);
+    font-weight: 700;
+    font-synthesis: none;
+    text-transform: uppercase;
     touch-action: manipulation;
+  }
+
+  /* O navegador não repassa as maiúsculas de gibi aos controles */
+  button,
+  input {
+    text-transform: inherit;
   }
 
   button:not(:disabled),
@@ -42,14 +51,70 @@
     max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
 }
 
-@keyframes virar {
-  from {
-    transform: perspective(900px) rotateY(-80deg);
+/* Letreiro de gibi; a Bangers só existe no peso 400 */
+@utility letreiro {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Letra branca contornada, com a segunda cor impressa fora de registro */
+@utility letreiro-contornado {
+  color: #fff;
+  -webkit-text-stroke: 0.12em var(--color-tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.09em 0.09em 0 var(--color-ciano);
+}
+
+/* Pontos de impressão no alto do quadro; a cor vem de --ponto */
+@utility reticula {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 238px;
+    background: var(--ponto, #fff);
+    mask: url('./assets/reticula.svg') repeat-x top center;
   }
+}
+
+@keyframes bater {
+  from {
+    transform: scale(1.08) rotate(-2deg);
+  }
+}
+
+@keyframes impacto {
+  0% {
+    transform: scale(0.3) rotate(-20deg);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(-6deg);
+  }
+}
+
+.impacto {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .carta-nova {
-    animation: virar 200ms ease-out;
+    animation: bater 160ms ease-out;
+  }
+
+  .impacto {
+    display: block;
+    animation: impacto 700ms ease-out forwards;
   }
 }
