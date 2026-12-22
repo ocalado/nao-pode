@@ -53,9 +53,9 @@ export function Configuracao({ times, config: inicial, cartas, sincronia, aoInic
   const [config, setConfig] = useState(inicial);
 
   return (
-    <main className="bg-aviso min-h-dvh">
+    <main className="area-segura bg-aviso min-h-dvh">
       <form
-        className="mx-auto flex max-w-md flex-col gap-7 px-5 py-8"
+        className="mx-auto flex max-w-md flex-col gap-7 px-3 py-6"
         onSubmit={(e) => {
           e.preventDefault();
           aoIniciar(nomes, config);

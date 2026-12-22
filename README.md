@@ -11,6 +11,9 @@ aparelho; `src/lib/cartas.ts` é a reserva para quando não há API nem cópia.
 
 Cada push na `main` publica o site em https://ocalado.github.io/nao-pode/.
 
+O jogo pode ser instalado no celular (PWA) e abre sem internet depois da primeira visita. Isso só
+funciona no site publicado ou com `npm run build` e `npm run preview`.
+
 ## API de cartas
 
 Fica em `api/` e roda como Neon Function, no projeto `nao-pode` do Neon.

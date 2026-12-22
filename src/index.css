@@ -36,6 +36,12 @@
   }
 }
 
+/* Afasta o conteúdo da barra de gestos e do recorte da tela no app instalado */
+@utility area-segura {
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+}
+
 @keyframes virar {
   from {
     transform: perspective(900px) rotateY(-80deg);
