@@ -4,11 +4,11 @@ import { Fim } from './components/Fim';
 import { Passe } from './components/Passe';
 import { Resumo } from './components/Resumo';
 import { Rodada } from './components/Rodada';
-import { cartaPorId, idsDasCartas, useJogo } from './hooks/useJogo';
+import { useJogo } from './hooks/useJogo';
 import * as regras from './lib/jogo';
 
 export default function App() {
-  const [jogo, setJogo] = useJogo();
+  const { jogo, setJogo, cartaPorId, ids, sincronia } = useJogo();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,6 +26,8 @@ export default function App() {
         <Configuracao
           times={jogo.times}
           config={jogo.config}
+          totalDeCartas={ids.length}
+          sincronia={sincronia}
           aoIniciar={(nomes, config) => setJogo((j) => regras.iniciarPartida(j, nomes, config))}
         />
       );
@@ -42,7 +44,7 @@ export default function App() {
         <Rodada
           jogo={jogo}
           carta={cartaPorId.get(jogo.baralho[0])!}
-          aoRegistrar={(r) => setJogo((j) => regras.registrar(j, r, idsDasCartas))}
+          aoRegistrar={(r) => setJogo((j) => regras.registrar(j, r, ids))}
           aoPausar={() => setJogo((j) => regras.pausar(j, Date.now()))}
           aoContinuar={() => setJogo((j) => regras.continuar(j, Date.now()))}
           aoAcabar={() => setJogo(regras.encerrarRodada)}

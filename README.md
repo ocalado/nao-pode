@@ -6,7 +6,8 @@ Jogo de cartas: explique a palavra sem falar nenhuma das 5 palavras proibidas.
 - `npm test`: testa as regras do jogo e o baralho
 - `npm run lint`, `npm run format` e `npm run build`
 
-As cartas ficam em `src/lib/cartas.ts` e as regras em `src/lib/jogo.ts`.
+As regras ficam em `src/lib/jogo.ts`. O jogo busca as cartas na API ao abrir e guarda uma cópia no
+aparelho; `src/lib/cartas.ts` é a reserva para quando não há API nem cópia.
 
 Cada push na `main` publica o site em https://ocalado.github.io/nao-pode/.
 

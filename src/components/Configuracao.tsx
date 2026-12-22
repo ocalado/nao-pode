@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import type { Sincronia } from '../hooks/useJogo';
 import { coresDosTimes } from '../lib/cores';
 import { MAX_TIMES, MIN_TIMES, type Config, type Time } from '../lib/jogo';
 import { Botao } from './Botao';
@@ -40,10 +41,18 @@ function Opcoes<T extends number | null>({ titulo, nome, valor, opcoes, aoMudar 
 interface Props {
   times: Time[];
   config: Config;
+  totalDeCartas: number;
+  sincronia: Sincronia;
   aoIniciar: (nomes: string[], config: Config) => void;
 }
 
-export function Configuracao({ times, config: inicial, aoIniciar }: Props) {
+export function Configuracao({
+  times,
+  config: inicial,
+  totalDeCartas,
+  sincronia,
+  aoIniciar,
+}: Props) {
   const [nomes, setNomes] = useState(() => times.map((t) => t.nome));
   const [config, setConfig] = useState(inicial);
 
@@ -148,6 +157,11 @@ export function Configuracao({ times, config: inicial, aoIniciar }: Props) {
         <Botao type="submit" grande>
           Iniciar partida
         </Botao>
+        <p role="status">
+          {totalDeCartas} cartas no baralho.
+          {sincronia === 'falhou' &&
+            ' Não deu para buscar cartas novas, então o jogo usa as que já estão neste aparelho.'}
+        </p>
       </form>
     </main>
   );

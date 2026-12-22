@@ -78,6 +78,23 @@ describe('placar', () => {
   });
 });
 
+describe('trocarCartas', () => {
+  const jogo = { ...nova(), baralho: ['c', 'd'] };
+
+  it('não mexe na ordem quando a lista é a mesma', () => {
+    expect(j.trocarCartas(jogo, ids, ids).baralho).toEqual(['c', 'd']);
+  });
+
+  it('tira as excluídas, inclui as inéditas e não devolve as já vistas', () => {
+    const { baralho } = j.trocarCartas(jogo, ids, ['a', 'b', 'd', 'e']);
+    expect([...baralho].sort()).toEqual(['d', 'e']);
+  });
+
+  it('recomeça o baralho se nada do que restava existe mais', () => {
+    expect([...j.trocarCartas(jogo, ids, ['a', 'b']).baralho].sort()).toEqual(['a', 'b']);
+  });
+});
+
 describe('restaurar', () => {
   it('volta pausado e descarta dados inválidos', () => {
     const salvo = JSON.stringify(rodada());

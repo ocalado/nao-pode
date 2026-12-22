@@ -180,6 +180,23 @@ export function voltarAoInicio(jogo: Jogo): Jogo {
   return { ...jogo, fase: 'config', jogadas: [], terminaEm: null };
 }
 
+/** Troca a lista de cartas entre rodadas, sem devolver ao baralho as que já saíram. */
+export function trocarCartas(
+  jogo: Jogo,
+  antigas: readonly string[],
+  novas: readonly string[],
+  sorteio = Math.random,
+): Jogo {
+  const existem = new Set(novas);
+  const conhecidas = new Set(antigas);
+  const restantes = jogo.baralho.filter((id) => existem.has(id));
+  const ineditas = novas.filter((id) => !conhecidas.has(id));
+  if (ineditas.length > 0) {
+    return { ...jogo, baralho: embaralhar([...restantes, ...ineditas], sorteio) };
+  }
+  return { ...jogo, baralho: restantes.length > 0 ? restantes : embaralhar(novas, sorteio) };
+}
+
 /** Recupera um jogo salvo; devolve null se não servir para o baralho atual. */
 export function restaurar(
   texto: string | null,
