@@ -9,3 +9,16 @@ Jogo de cartas: explique a palavra sem falar nenhuma das 5 palavras proibidas.
 As cartas ficam em `src/lib/cartas.ts` e as regras em `src/lib/jogo.ts`.
 
 Cada push na `main` publica o site em https://ocalado.github.io/nao-pode/.
+
+## API de cartas
+
+Fica em `api/` e roda como Neon Function, no projeto `nao-pode` do Neon.
+`GET /cartas` é aberta; `POST /cartas`, `PUT /cartas/:id` e `DELETE /cartas/:id` exigem
+`Authorization: Bearer <CODIGO_SECRETO>`. O código fica em `api/.env.local`, fora do git.
+
+Dentro de `api/`:
+
+- `npm test`: testa a API com um Postgres em memória
+- `npm run banco`: cria a tabela e carrega as cartas iniciais, se ela estiver vazia
+- `npm run dev`: roda a API localmente, usando o banco do Neon
+- `npm run deploy`: publica a API (o push na `main` só publica o site)

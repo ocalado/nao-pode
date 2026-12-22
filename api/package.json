@@ -1,0 +1,25 @@
+{
+  "name": "nao-pode-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "neon dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "banco": "node --env-file=.env.local scripts/preparar-banco.ts",
+    "deploy": "neon deploy --env .env.local"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.2",
+    "@neon/functions": "^0.11.0",
+    "hono": "^4.13.28",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
