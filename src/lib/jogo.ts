@@ -11,6 +11,8 @@ export interface Config {
   meta: number;
   /** null = sem limite */
   pulos: number | null;
+  /** Modo fácil: só cartas que crianças conhecem. */
+  facil: boolean;
 }
 
 export interface Jogada {
@@ -48,7 +50,7 @@ export function embaralhar<T>(itens: readonly T[], sorteio = Math.random): T[] {
 export function jogoInicial(ids: readonly string[]): Jogo {
   return {
     fase: 'config',
-    config: { segundos: 60, meta: 20, pulos: 3 },
+    config: { segundos: 60, meta: 20, pulos: 3, facil: false },
     times: [
       { nome: 'Time 1', pontos: 0 },
       { nome: 'Time 2', pontos: 0 },
@@ -213,7 +215,10 @@ export function restaurar(
       jogo.baralho.length > 0 &&
       jogo.baralho.every((id) => conhecidos.has(id)) &&
       jogo.jogadas.every((j) => conhecidos.has(j.cartaId));
-    return valido ? pausar(jogo, agora) : null;
+    if (!valido) return null;
+    // Partidas salvas antes do modo fácil não têm essa opção.
+    const config = { ...jogo.config, facil: jogo.config.facil === true };
+    return pausar({ ...jogo, config }, agora);
   } catch {
     return null;
   }

@@ -11,7 +11,7 @@ export interface Banco {
 }
 
 const ORIGENS = ['https://ocalado.github.io', 'http://localhost:5173'];
-const COLUNAS = 'id, palavra, proibidas, categoria';
+const COLUNAS = 'id, palavra, proibidas, categoria, facil';
 const UUID = '[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
 
 const resumo = (texto: string) => createHash('sha256').update(texto).digest();
@@ -55,8 +55,8 @@ export function criarApp(banco: Banco, codigoSecreto: string) {
     const carta = validarCarta(await c.req.json().catch(() => null));
     if (typeof carta === 'string') return c.json({ erro: carta }, 400);
     const { rows } = await banco.query(
-      `insert into cartas (palavra, proibidas, categoria) values ($1, $2, $3) returning ${COLUNAS}`,
-      [carta.palavra, carta.proibidas, carta.categoria],
+      `insert into cartas (palavra, proibidas, categoria, facil) values ($1, $2, $3, $4) returning ${COLUNAS}`,
+      [carta.palavra, carta.proibidas, carta.categoria, carta.facil],
     );
     return c.json(rows[0], 201);
   });
@@ -65,8 +65,8 @@ export function criarApp(banco: Banco, codigoSecreto: string) {
     const carta = validarCarta(await c.req.json().catch(() => null));
     if (typeof carta === 'string') return c.json({ erro: carta }, 400);
     const { rows } = await banco.query(
-      `update cartas set palavra = $2, proibidas = $3, categoria = $4 where id = $1 returning ${COLUNAS}`,
-      [c.req.param('id'), carta.palavra, carta.proibidas, carta.categoria],
+      `update cartas set palavra = $2, proibidas = $3, categoria = $4, facil = $5 where id = $1 returning ${COLUNAS}`,
+      [c.req.param('id'), carta.palavra, carta.proibidas, carta.categoria, carta.facil],
     );
     if (rows.length === 0) return c.json({ erro: 'Essa carta não existe mais.' }, 404);
     return c.json(rows[0]);

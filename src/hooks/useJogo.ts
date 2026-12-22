@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { buscarCartas, lerCartas } from '../lib/api';
+import { buscarCartas, cartasDoModo, lerCartas } from '../lib/api';
 import { cartas as cartasDoSite, type Carta } from '../lib/cartas';
-import { jogoInicial, restaurar, trocarCartas, type Jogo } from '../lib/jogo';
+import {
+  iniciarPartida,
+  jogoInicial,
+  restaurar,
+  trocarCartas,
+  type Config,
+  type Jogo,
+} from '../lib/jogo';
 
 const CHAVE_JOGO = 'nao-pode:jogo';
 const CHAVE_CARTAS = 'nao-pode:cartas';
@@ -15,7 +22,7 @@ interface Estado {
   novas: Carta[] | null;
 }
 
-const idsDe = (cartas: Carta[]) => cartas.map((c) => c.id);
+const idsDe = (cartas: Carta[], facil = false) => cartasDoModo(cartas, facil).map((c) => c.id);
 
 function ler(chave: string): string | null {
   try {
@@ -55,7 +62,12 @@ function estadoInicial(): Estado {
 function assentar(estado: Estado): Estado {
   const { jogo, cartas, novas } = estado;
   if (!novas || jogo.fase === 'rodada' || jogo.fase === 'resumo') return estado;
-  return { jogo: trocarCartas(jogo, idsDe(cartas), idsDe(novas)), cartas: novas, novas: null };
+  const { facil } = jogo.config;
+  return {
+    jogo: trocarCartas(jogo, idsDe(cartas, facil), idsDe(novas, facil)),
+    cartas: novas,
+    novas: null,
+  };
 }
 
 /** Partida e cartas, salvas no navegador para sobreviver a recarregamento e falta de internet. */
@@ -89,9 +101,21 @@ export function useJogo() {
   useEffect(() => salvar(CHAVE_JOGO, jogo), [jogo]);
 
   const cartaPorId = useMemo(() => new Map(cartas.map((c) => [c.id, c])), [cartas]);
-  const ids = useMemo(() => idsDe(cartas), [cartas]);
+  const { facil } = jogo.config;
+  const ids = useMemo(() => idsDe(cartas, facil), [cartas, facil]);
   const setJogo = (mudar: (jogo: Jogo) => Jogo) =>
     setEstado((e) => assentar({ ...e, jogo: mudar(e.jogo) }));
 
-  return { jogo, setJogo, cartaPorId, ids, sincronia };
+  /** Começa a partida; se o modo mudou, o baralho muda junto. */
+  const iniciar = (nomes: string[], config: Config) =>
+    setEstado((e) => {
+      const antes = idsDe(e.cartas, e.jogo.config.facil);
+      const depois = idsDe(e.cartas, config.facil);
+      return assentar({
+        ...e,
+        jogo: trocarCartas(iniciarPartida(e.jogo, nomes, config), antes, depois),
+      });
+    });
+
+  return { jogo, setJogo, iniciar, cartas, cartaPorId, ids, sincronia };
 }

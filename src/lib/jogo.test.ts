@@ -3,7 +3,7 @@ import { cartas } from './cartas';
 import * as j from './jogo';
 
 const ids = ['a', 'b', 'c', 'd'];
-const config = { segundos: 60, meta: 2, pulos: 1 };
+const config = { segundos: 60, meta: 2, pulos: 1, facil: false };
 const nova = () => j.iniciarPartida(j.jogoInicial(ids), ['Azul', ''], config);
 const rodada = () => j.comecarRodada(nova(), 1000);
 
@@ -22,6 +22,17 @@ describe('baralho', () => {
         c.proibidas.every((p) => p.trim().length > 0),
         c.palavra,
       ).toBe(true);
+    }
+  });
+});
+
+describe('palavras proibidas', () => {
+  it('não entregam a própria palavra da carta', () => {
+    const partes = (t: string) => t.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+    for (const c of cartas) {
+      const daCarta = partes(c.palavra).filter((p) => p.length > 2);
+      const entregam = c.proibidas.filter((p) => partes(p).some((x) => daCarta.includes(x)));
+      expect(entregam, c.palavra).toEqual([]);
     }
   });
 });
@@ -99,6 +110,9 @@ describe('restaurar', () => {
   it('volta pausado e descarta dados inválidos', () => {
     const salvo = JSON.stringify(rodada());
     expect(j.restaurar(salvo, ids, 21_000)).toMatchObject({ terminaEm: null, restanteMs: 40_000 });
+    const { facil: _, ...semModo } = config;
+    const antigo = JSON.stringify({ ...rodada(), config: semModo });
+    expect(j.restaurar(antigo, ids, 0)?.config.facil).toBe(false);
     expect(j.restaurar(salvo, ['x'], 0)).toBeNull();
     expect(j.restaurar('{quebrado', ids, 0)).toBeNull();
     expect(j.restaurar('{}', ids, 0)).toBeNull();

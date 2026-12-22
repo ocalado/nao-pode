@@ -8,7 +8,7 @@ import { useJogo } from './hooks/useJogo';
 import * as regras from './lib/jogo';
 
 export default function App() {
-  const { jogo, setJogo, cartaPorId, ids, sincronia } = useJogo();
+  const { jogo, setJogo, iniciar, cartas, cartaPorId, ids, sincronia } = useJogo();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,9 +26,9 @@ export default function App() {
         <Configuracao
           times={jogo.times}
           config={jogo.config}
-          totalDeCartas={ids.length}
+          cartas={cartas}
           sincronia={sincronia}
-          aoIniciar={(nomes, config) => setJogo((j) => regras.iniciarPartida(j, nomes, config))}
+          aoIniciar={iniciar}
         />
       );
     case 'passe':

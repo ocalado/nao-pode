@@ -22,7 +22,10 @@ export function Passe({ jogo, aoComecar, aoSair }: Props) {
         </p>
       </div>
       <Placar times={jogo.times} />
-      <p>Vence quem chegar a {jogo.config.meta} pontos.</p>
+      <p>
+        Vence quem chegar a {jogo.config.meta} pontos.
+        {jogo.config.facil && ' O modo fácil está ligado.'}
+      </p>
       <Botao estilo="claro" grande onClick={aoComecar}>
         Começar rodada
       </Botao>

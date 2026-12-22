@@ -1,10 +1,13 @@
-import type { Carta } from './cartas';
+import { cartas as cartasDoSite, type Carta } from './cartas';
 
 const API = 'https://br-red-pine-bmt7iazh-cartas.compute.c-18.us-east-1.aws.neon.tech';
 const LIMITE_MS = 10_000;
 
-/** Com menos de 2 cartas não há como trocar a carta da tela. */
+/** Com menos de 2 cartas em um modo não há como trocar a carta da tela. */
 const MINIMO = 2;
+
+/** Para cópias salvas antes de existir a marca de fácil. */
+const faceisDoSite = new Set(cartasDoSite.filter((c) => c.facil).map((c) => c.id));
 
 const ehTexto = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
@@ -20,9 +23,16 @@ export function lerCartas(dados: unknown): Carta[] | null {
     if (!item || !ehTexto(item.palavra) || !ehTexto(item.categoria)) continue;
     const { palavra, categoria, proibidas } = item;
     if (!Array.isArray(proibidas) || proibidas.length !== 5 || !proibidas.every(ehTexto)) continue;
-    cartas.set(palavra, { id: palavra, palavra, proibidas, categoria });
+    const facil = item.facil ?? faceisDoSite.has(palavra);
+    cartas.set(palavra, { id: palavra, palavra, proibidas, categoria, facil: facil === true });
   }
-  return cartas.size >= MINIMO ? [...cartas.values()] : null;
+  const lista = [...cartas.values()];
+  return cartasDoModo(lista, true).length >= MINIMO ? lista : null;
+}
+
+/** As cartas que entram na partida, conforme o modo. */
+export function cartasDoModo(cartas: Carta[], facil: boolean): Carta[] {
+  return facil ? cartas.filter((c) => c.facil) : cartas;
 }
 
 export async function buscarCartas(sinal: AbortSignal): Promise<Carta[]> {

@@ -10,6 +10,7 @@ const praia = {
   palavra: 'Praia',
   proibidas: ['Areia', 'Mar', 'Sol', 'Biquíni', 'Onda'],
   categoria: 'Lugares',
+  facil: true,
 };
 
 let banco: PGlite;
@@ -17,7 +18,9 @@ let app: ReturnType<typeof criarApp>;
 
 beforeAll(async () => {
   banco = new PGlite();
-  await banco.exec(await readFile(new URL('../sql/001-cartas.sql', import.meta.url), 'utf8'));
+  for (const arquivo of ['001-cartas.sql', '002-facil.sql']) {
+    await banco.exec(await readFile(new URL(`../sql/${arquivo}`, import.meta.url), 'utf8'));
+  }
   app = criarApp(banco, CODIGO);
 });
 beforeEach(async () => void (await banco.exec('delete from cartas')));
@@ -50,6 +53,12 @@ describe('cartas', () => {
     expect((await pedir('DELETE', `/cartas/${id}`)).status).toBe(204);
     expect((await pedir('DELETE', `/cartas/${id}`)).status).toBe(404);
     expect((await pedir('PUT', `/cartas/${id}`, praia)).status).toBe(404);
+  });
+
+  it('considera difícil a carta enviada sem a marca', async () => {
+    const { facil: _, ...semMarca } = praia;
+    expect((await (await pedir('POST', '/cartas', semMarca)).json()).facil).toBe(false);
+    expect((await pedir('POST', '/cartas', { ...praia, facil: 'sim' })).status).toBe(400);
   });
 
   it('recusa escrita sem o código certo e não altera nada', async () => {

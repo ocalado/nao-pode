@@ -75,7 +75,7 @@ export function Rodada({
             key={`${jogo.jogadas.length}-${carta.id}`}
             className="carta-nova flex flex-1 flex-col overflow-hidden rounded-2xl bg-white text-center"
           >
-            <h1 className="text-tinta grid flex-1 place-items-center px-3 py-5 text-4xl leading-none font-black tracking-tight break-words">
+            <h1 className="text-tinta baixa:py-3 baixa:text-3xl grid flex-1 place-items-center px-3 py-5 text-4xl leading-none font-black tracking-tight break-words">
               {carta.palavra}
             </h1>
             <div className="bg-proibido baixa:py-2 m-2 rounded-xl px-3 py-4">

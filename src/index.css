@@ -24,12 +24,12 @@
   }
 
   button:not(:disabled),
-  label:has(input[type='radio']) {
+  label:has(input:is([type='radio'], [type='checkbox'])) {
     cursor: pointer;
   }
 
   :focus-visible,
-  label:has(input[type='radio']:focus-visible) {
+  label:has(input:is([type='radio'], [type='checkbox']):focus-visible) {
     outline: 3px solid var(--color-tinta);
     outline-offset: 3px;
     box-shadow: 0 0 0 3px #fff;

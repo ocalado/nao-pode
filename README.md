@@ -20,6 +20,6 @@ Fica em `api/` e roda como Neon Function, no projeto `nao-pode` do Neon.
 Dentro de `api/`:
 
 - `npm test`: testa a API com um Postgres em memória
-- `npm run banco`: cria a tabela e carrega as cartas iniciais, se ela estiver vazia
+- `npm run banco`: cria a tabela e acrescenta as cartas de `src/lib/cartas.ts` que faltam no banco (nas que já estão, atualiza só a marca de fácil)
 - `npm run dev`: roda a API localmente, usando o banco do Neon
 - `npm run deploy`: publica a API (o push na `main` só publica o site)

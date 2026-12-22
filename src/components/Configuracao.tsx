@@ -2,6 +2,8 @@ import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { Sincronia } from '../hooks/useJogo';
 import { coresDosTimes } from '../lib/cores';
+import { cartasDoModo } from '../lib/api';
+import type { Carta } from '../lib/cartas';
 import { MAX_TIMES, MIN_TIMES, type Config, type Time } from '../lib/jogo';
 import { Botao } from './Botao';
 
@@ -41,18 +43,12 @@ function Opcoes<T extends number | null>({ titulo, nome, valor, opcoes, aoMudar 
 interface Props {
   times: Time[];
   config: Config;
-  totalDeCartas: number;
+  cartas: Carta[];
   sincronia: Sincronia;
   aoIniciar: (nomes: string[], config: Config) => void;
 }
 
-export function Configuracao({
-  times,
-  config: inicial,
-  totalDeCartas,
-  sincronia,
-  aoIniciar,
-}: Props) {
+export function Configuracao({ times, config: inicial, cartas, sincronia, aoIniciar }: Props) {
   const [nomes, setNomes] = useState(() => times.map((t) => t.nome));
   const [config, setConfig] = useState(inicial);
 
@@ -127,6 +123,28 @@ export function Configuracao({
           </div>
         </fieldset>
 
+        <label className="flex items-center justify-between gap-4 rounded-lg">
+          <span>
+            <span className="block text-lg font-bold">Modo fácil</span>
+            <span id="modo-facil-explicacao" className="block leading-snug">
+              Para jogar com crianças: as cartas difíceis ficam de fora.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Modo fácil"
+            aria-describedby="modo-facil-explicacao"
+            className="peer sr-only"
+            checked={config.facil}
+            onChange={(e) => setConfig({ ...config, facil: e.target.checked })}
+          />
+          <span
+            aria-hidden="true"
+            className="border-tinta peer-checked:bg-liberado after:bg-tinta h-10 w-18 shrink-0 rounded-full border-2 p-1 transition-colors after:block after:size-7 after:rounded-full after:transition-transform peer-checked:after:translate-x-8 peer-checked:after:bg-white motion-reduce:transition-none motion-reduce:after:transition-none"
+          />
+        </label>
+
         <Opcoes
           titulo="Segundos por rodada"
           nome="segundos"
@@ -158,7 +176,7 @@ export function Configuracao({
           Iniciar partida
         </Botao>
         <p role="status">
-          {totalDeCartas} cartas no baralho.
+          {cartasDoModo(cartas, config.facil).length} cartas no baralho.
           {sincronia === 'falhou' &&
             ' Não deu para buscar cartas novas, então o jogo usa as que já estão neste aparelho.'}
         </p>
