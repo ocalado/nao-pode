@@ -1,5 +1,5 @@
 // Cria a tabela e acrescenta as cartas de src/lib/cartas.ts que ainda não estão no banco.
-// Nas que já estão, atualiza só a marca de fácil. Não apaga nada.
+// Nas que já estão, atualiza só a marca de fácil. Só apaga as da categoria Ações, que saiu do jogo.
 import { readdir, readFile } from 'node:fs/promises';
 import { Client } from 'pg';
 import { cartas } from '../../src/lib/cartas.ts';
